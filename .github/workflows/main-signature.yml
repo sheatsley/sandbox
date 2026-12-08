@@ -1,0 +1,86 @@
+name: main signature check
+
+# Flags any push to main whose commits are not signed with Ryan's GPG key.
+# Branch protection can't do this: cloud Claude pushes as the same GitHub
+# user, and its SSH-signed commits also show as Verified.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      # Signing key fingerprints (primary or subkey) allowed on main.
+      ALLOWED_FPRS: 8385C54FD13290CAFD7746523107BE397BCD8705
+      KEY_URL: https://github.com/sheatsley.gpg
+      BEFORE: ${{ github.event.before }}
+      AFTER: ${{ github.event.after }}
+      PUSHER: ${{ github.event.pusher.name }}
+      FORCED: ${{ github.event.forced }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify signatures
+        id: verify
+        run: |
+          set -uo pipefail
+          curl -fsSL "$KEY_URL" | gpg --batch --import
+
+          # Commits this push added to main; just the head for a new
+          # branch or a force push whose old tip is gone.
+          if [ "$BEFORE" = 0000000000000000000000000000000000000000 ] \
+            || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            commits=$AFTER
+          else
+            commits=$(git rev-list "$BEFORE..$AFTER")
+          fi
+
+          bad=""
+          for c in $commits; do
+            # VALIDSIG <signing fpr> ... <primary fpr>
+            sig=$(git verify-commit --raw "$c" 2>&1 | awk '/VALIDSIG/ {print $3, $NF}' || true)
+            ok=no
+            for f in $sig; do
+              case " $ALLOWED_FPRS " in *" $f "*) ok=yes ;; esac
+            done
+            line="$(git log -1 --format='%h %G? %an: %s' "$c")"
+            if [ "$ok" = yes ]; then
+              echo "ok   $line"
+            else
+              echo "FAIL $line"
+              bad="$bad$line"$'\n'
+            fi
+          done
+
+          if [ -n "$bad" ]; then
+            {
+              echo 'bad<<EOF_BAD'
+              printf '%s' "$bad"
+              echo 'EOF_BAD'
+            } >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Open issue
+        if: failure() && steps.verify.outputs.bad != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BAD: ${{ steps.verify.outputs.bad }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body=$(printf '%s\n\n%s\n\n```\n%s```\n\n%s\n' \
+            "A push to main by \`$PUSHER\` (forced: $FORCED) has commits not signed with an allowed key." \
+            "Range: \`$BEFORE..$AFTER\`" \
+            "$BAD" \
+            "Run: $RUN_URL")
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Unsigned push to main (${AFTER:0:7})" \
+            --body "$body"
