@@ -2,19 +2,29 @@
 
 ## TODO
 
-- 1.5 Squash-merge this PR with prmerge and check the signature.
-- 1.7 Confirm protection rejects an unsigned push to main.
+- 1.5 Check the squash commit of PR #1 (signature, trailers, branch
+  deleted, session archived).
+- 1.7 Test a Claude push to main against the new guards.
 
 ## In progress
 
-- 1.3/1.4 Open a PR from a cloud thread that adds and updates this ledger.
+- Guard main: signature check Action (this PR), plus cloud setup
+  script and local deny rules (outside this repo).
 
 ## Done
 
-- 1.1 Checked the cloud setup script (no /root/.claude/CLAUDE.md found).
-- 1.8 Checked deny rules in the cloud session (none configured).
+- 1.3/1.4 A cloud thread opened PR #1, which added and updated this
+  ledger; merged with prmerge.
+- 1.1 Cloud session on the Default environment loads
+  /root/.claude/CLAUDE.md.
+- 1.8 Cloud deny rules: none until the setup script writes
+  settings.json; patterns tested in a cloud session.
 
 ## Decisions
 
 - Main only holds squash commits signed by Ryan; Claude works on
   feature branches and opens PRs.
+- Branch protection can't tell cloud Claude from Ryan (same login,
+  Verified SSH signatures), so a push Action flags any commit on main
+  not signed with Ryan's GPG key (8385C54F…7BCD8705) and opens an
+  issue.
