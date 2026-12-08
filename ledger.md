@@ -5,7 +5,6 @@
 - 1.5 Check the squash commit of PR #1 (signature, trailers, branch
   deleted, session archived).
 - 1.7 Test a Claude push to main against the new guards.
-- Confirm the allowed key fingerprint in the signature check.
 
 ## In progress
 
@@ -27,4 +26,5 @@
   feature branches and opens PRs.
 - Branch protection can't tell cloud Claude from Ryan (same login,
   Verified SSH signatures), so a push Action flags any commit on main
-  not signed with Ryan's GPG key and opens an issue.
+  not signed with Ryan's GPG key (8385C54F…7BCD8705) and opens an
+  issue.
