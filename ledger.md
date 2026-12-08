@@ -2,7 +2,8 @@
 
 ## TODO
 
-- 1.5 Squash-merge PR #1 with prmerge and check the signature.
+- 1.5 Check the squash commit of PR #1 (signature, trailers, branch
+  deleted, session archived).
 - 1.7 Test a Claude push to main against the new guards.
 - Confirm the allowed key fingerprint in the signature check.
 
@@ -13,6 +14,8 @@
 
 ## Done
 
+- 1.3/1.4 A cloud thread opened PR #1, which added and updated this
+  ledger; merged with prmerge.
 - 1.1 Cloud session on the Default environment loads
   /root/.claude/CLAUDE.md.
 - 1.8 Cloud deny rules: none until the setup script writes
