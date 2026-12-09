@@ -5,6 +5,8 @@
 - 1.5 Check that GitHub records a prmerge'd PR as merged and the cloud
   session that opened it auto-archives (this PR is the test, using the
   prmerge that pushes the signed squash commit to the PR branch first).
+  PR #5 ran the old prmerge from a shell that had it loaded, so it
+  closed instead of merging; retested in a fresh shell.
 - 1.7 Test a Claude push to main against the new guards.
 
 ## In progress
