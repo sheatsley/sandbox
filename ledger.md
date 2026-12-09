@@ -2,8 +2,9 @@
 
 ## TODO
 
-- 1.5 Check the squash commit of PR #1 (signature, trailers, branch
-  deleted, session archived).
+- 1.5 Check that a cloud session auto-archives after its PR is merged
+  with prmerge (this PR is the test; signature, trailers and branch
+  deletion already passed).
 - 1.7 Test a Claude push to main against the new guards.
 
 ## In progress
