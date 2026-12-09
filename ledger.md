@@ -2,9 +2,9 @@
 
 ## TODO
 
-- 1.5 Check that a cloud session auto-archives after its PR is merged
-  with prmerge (this PR is the test; signature, trailers and branch
-  deletion already passed).
+- 1.5 Check that GitHub records a prmerge'd PR as merged and the cloud
+  session that opened it auto-archives (this PR is the test, using the
+  prmerge that pushes the signed squash commit to the PR branch first).
 - 1.7 Test a Claude push to main against the new guards.
 
 ## In progress
@@ -22,6 +22,10 @@
   settings.json; patterns tested in a cloud session.
 
 ## Decisions
+
+- prmerge pushes its signed squash commit to the PR branch, then to
+  main, so GitHub shows the PR as merged rather than closed. Closed
+  PRs left their cloud sessions open.
 
 - Main only holds squash commits signed by Ryan; Claude works on
   feature branches and opens PRs.
